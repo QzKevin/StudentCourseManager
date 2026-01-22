@@ -2,10 +2,7 @@ package top.smatrix.scm;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 // 自定义异常处理
@@ -34,11 +31,11 @@ class Student{
     }
 
     // 配置和获取用方法
-    public String getStudentId(){return studentId;};
-    public String getName(){return name;};
-    public void setName(String name){this.name = name;};
-    public int getAge(){return age;};
-    public void setAge(int age){this.age = age;};
+    public String getStudentId(){return studentId;}
+    public String getName(){return name;}
+    public void setName(String name){this.name = name;}
+    public int getAge(){return age;}
+    public void setAge(int age){this.age = age;}
 
 //    重载一下toString方法测试用
     @Override
@@ -62,11 +59,11 @@ class Course{
         this.score = score;
     }
 
-    public String getCourseId(){return courseId;};
-    public String getCourseName(){return courseName;};
-    public void setCourseName(String courseName){this.courseName = courseName;};
-    public double getScore(){return score;};
-    public void setScore(int score){this.score= score;};
+    public String getCourseId(){return courseId;}
+    public String getCourseName(){return courseName;}
+    public void setCourseName(String courseName){this.courseName = courseName;}
+    public double getScore(){return score;}
+    public void setScore(int score){this.score= score;}
 
 }
 
@@ -81,10 +78,10 @@ class Score{
         this.score = score;
     }
 
-    public String getStudentId(){return studentId;};
-    public String getCourseId(){return courseId;};
-    public double getScore(){return score;};
-    public void setScore(double score) {this.score = score;};
+    public String getStudentId(){return studentId;}
+    public String getCourseId(){return courseId;}
+    public double getScore(){return score;}
+    public void setScore(double score) {this.score = score;}
 }
 
 // 管理系统核心功能类
@@ -317,14 +314,167 @@ class Manager{
 //        return courses;
 //    }
 //
-//    public List<Score> getScores() {
-//        return scores;
-//    }
+    public List<Score> getScores() {
+        return scores;
+    }
 }
 
-
+// 交互页面
 public class StudentCourseManager {
-    public static void main(String[] args) {
+    // 学生管理菜单
+    private static void StudentMenu(Scanner sc,Manager manager) throws DataNotFoundError, DataInputError {
+        System.out.println("=============学生管理=============");
+        System.out.println("1.添加\n2.删除\n3.修改\n4.查询");
+        System.out.print("请输入子功能编号：");
+        String subChoice = sc.nextLine().trim();
 
+        switch (subChoice){
+            case "1" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                System.out.print("姓名：");
+                String name = sc.nextLine().trim();
+                System.out.print("年龄：");
+                int age = Integer.parseInt(sc.nextLine().trim());
+                manager.addStudent(stuId, name, age);
+            }
+            case "2" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                manager.deleteStudent(stuId);
+            }
+            case "3" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                System.out.print("新姓名（不修改按回车）：");
+                String newName = sc.nextLine().trim();
+                System.out.print("新年龄（不修改按回车）：");
+                String newAgeStr = sc.nextLine().trim();
+                Integer newAge = newAgeStr.isEmpty() ? null : Integer.parseInt(newAgeStr);
+                manager.updateStudent(stuId, newName.isEmpty() ? null : newName, newAge);
+            }
+            case "4" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                Student stu = manager.getStudent(stuId);
+                System.out.printf("ID：%s，姓名：%s，年龄：%d%n", stu.getStudentId(), stu.getName(), stu.getAge());
+            }
+            default -> System.out.println("无效的子功能编号");
+        }
+    }
+
+    // 课程管理菜单
+    private static void CourseMenu(Scanner sc, Manager manager) throws DataNotFoundError,DataInputError {
+        System.out.println("=============课程管理=============");
+        System.out.println("1.添加\n2.删除\n3.修改\n4.查询");
+        System.out.print("请输入子功能编号：");
+        String subChoice = sc.nextLine().trim();
+
+        switch (subChoice) {
+            case "1" -> {
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                System.out.print("课程名称：");
+                String courseName = sc.nextLine().trim();
+                System.out.print("学分：");
+                double score = Double.parseDouble(sc.nextLine().trim());
+                manager.addCourse(courseId, courseName, score);
+            }
+            case "2" -> {
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                manager.deleteCourse(courseId);
+            }
+            case "3" -> {
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                System.out.print("新课程名称（不修改按回车）：");
+                String newName = sc.nextLine().trim();
+                System.out.print("新学分（不修改按回车）：");
+                String newCreditStr = sc.nextLine().trim();
+                Integer newCredit = newCreditStr.isEmpty() ? null : Integer.parseInt(newCreditStr);
+                manager.updateCourse(courseId, newName.isEmpty() ? null : newName, newCredit);
+            }
+            case "4" -> {
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                Course course = manager.getCourse(courseId);
+                System.out.printf("ID：%s，名称：%s，学分：%.1f%n", course.getCourseId(), course.getCourseName(), course.getScore());
+            }
+            default -> System.out.println("无效的子功能编号");
+        }
+    }
+    // 成绩管理菜单
+    public static void ScoreMenu(Scanner sc, Manager manager) throws DataNotFoundError,DataInputError{
+        System.out.println("=============成绩管理=============");
+        System.out.println("1.添加\n2.修改\n3.查询");
+        System.out.print("请输入子功能编号：");
+        String subChoice = sc.nextLine().trim();
+
+        switch (subChoice) {
+            case "1" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                System.out.print("成绩：");
+                double score = Double.parseDouble(sc.nextLine().trim());
+                manager.addScore(stuId, courseId, score);
+            }
+            case "2" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                System.out.print("新成绩：");
+                double newScore = Double.parseDouble(sc.nextLine().trim());
+                manager.updateScore(stuId, courseId, newScore);
+            }
+            case "3" -> {
+                System.out.print("学生ID：");
+                String stuId = sc.nextLine().trim();
+                System.out.print("课程ID：");
+                String courseId = sc.nextLine().trim();
+                double score = manager.getScore(stuId, courseId);
+                System.out.printf("学生 %s - 课程 %s：%.1f分%n", stuId, courseId, score);
+            }
+            default -> System.out.println("无效的子功能编号");
+        }
+    }
+
+    // 主程序
+    public static void main(String[] args){
+        Scanner sc = new Scanner(System.in);
+        Manager manager = new Manager();
+        manager.loadData();
+        while(true){
+            System.out.println("============学生管理系统============");
+            System.out.println("1.学生管理\n2.课程管理\n3.成绩管理\n4.导出CSV\n5.保存数据\n6.退出");
+            System.out.println("请选择功能：");
+            String choice = sc.nextLine().trim();
+
+            try {
+                switch (choice){
+                    case "1" -> StudentMenu(sc, manager);
+                    case "2" -> CourseMenu(sc, manager);
+                    case "3" -> ScoreMenu(sc , manager);
+                    case "4" -> System.out.println("还没做！");
+                    case "5" -> manager.saveData();
+                    case "6" -> {
+                        System.out.println("是否保存数据（Y/N）:");
+                        System.out.println("感谢您使用本系统！");
+                        sc.close();
+                        return;
+                    }
+                    default -> System.out.println("无效的功能编号，请重新输入");
+                }
+            }catch (NumberFormatException e){
+                System.out.println("输入格式错误！请输入正确的数值类型");
+            }catch (DataNotFoundError | DataInputError e){
+                System.out.println("操作失败：" + e.getMessage());
+            }catch (Exception e){
+                System.out.println("未知错误：" +e.getMessage());
+            }
+        }
     }
 }
