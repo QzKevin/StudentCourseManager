@@ -314,9 +314,11 @@ class Manager{
 //        return courses;
 //    }
 //
-    public List<Score> getScores() {
-        return scores;
-    }
+//    public List<Score> getScores() {
+//        return scores;
+//    }
+
+    // CSV导出
 }
 
 // 交互页面
