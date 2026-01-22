@@ -3,6 +3,7 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 .kotlin
+src/top/smatrix/scm/Test.java
 
 ### Eclipse ###
 .apt_generated
