@@ -41,14 +41,14 @@ class Student{
     public void setAge(int age){this.age = age;};
 
 //    重载一下toString方法测试用
-//    @Override
-//    public String toString() {
-//        return "Student{" +
-//                "studentId='" + studentId + '\'' +
-//                ", name='" + name + '\'' +
-//                ", age=" + age +
-//                '}';
-//    }
+    @Override
+    public String toString() {
+        return "Student{" +
+                "studentId='" + studentId + '\'' +
+                ", name='" + name + '\'' +
+                ", age=" + age +
+                '}';
+    }
 }
 
 class Course{
@@ -219,17 +219,107 @@ class Manager{
         return stu;
     }
 
-    public Map<String, Student> getStudents() {
-        return students;
+    // 课程类增删改查
+    public void addCourse(String courseId, String courseName, double score) throws DataInputError {
+        if (courses.containsKey(courseId)) {
+            throw new DataInputError("课程ID " + courseId + " 已存在");
+        }
+        if (courseName == null || courseName.isEmpty() || score < 0 || score > 10.0) {
+            throw new DataInputError("课程名称不能为空，学分需在0-10.0之间");
+        }
+        courses.put(courseId, new Course(courseId, courseName, score));
+        System.out.println("课程 " + courseName + " 添加成功");
     }
 
-    public Map<String, Course> getCourses() {
-        return courses;
+    public void deleteCourse(String courseId) throws DataNotFoundError {
+        if (!courses.containsKey(courseId)) {
+            throw new DataNotFoundError("未找到课程ID " + courseId);
+        }
+        // 删除关联成绩
+        scores.removeIf(score -> score.getCourseId().equals(courseId));
+        courses.remove(courseId);
+        System.out.println("课程ID " + courseId + " 及关联成绩已删除");
     }
 
-    public List<Score> getScores() {
-        return scores;
+    public void updateCourse(String courseId, String newName, Integer newCredit) throws DataNotFoundError, DataInputError {
+        Course course = courses.get(courseId);
+        if (course == null) {
+            throw new DataNotFoundError("未找到课程ID " + courseId);
+        }
+        if (newName != null && !newName.isEmpty()) {
+            course.setCourseName(newName);
+        }
+        if (newCredit != null) {
+            if (newCredit < 0 || newCredit > 10.0) {
+                throw new DataInputError("学分需在0-10.0之间");
+            }
+            course.setScore(newCredit);
+        }
+        System.out.println("课程ID " + courseId + " 信息更新成功");
     }
+
+    public Course getCourse(String courseId) throws DataNotFoundError {
+        Course course = courses.get(courseId);
+        if (course == null) {
+            throw new DataNotFoundError("未找到课程ID " + courseId);
+        }
+        return course;
+    }
+
+    // 成绩类增改查
+    public void addScore(String studentId, String courseId, double score) throws DataInputError,DataNotFoundError{
+        if(!students.containsKey(studentId)){
+            throw new DataNotFoundError("未找到学生ID " + studentId);
+        }
+        if(!courses.containsKey(courseId)){
+            throw new DataNotFoundError("未找到课程ID " + courseId);
+        }
+        if(score < 0 || score > 100){
+            throw new DataInputError("成绩应当在0-100之间！");
+        }
+        // 查询是否重复
+        for(Score s : scores){
+            if(s.getStudentId().equals(studentId) && s.getCourseId().equals(courseId)){
+                throw new DataInputError("该成绩条目已存在，请勿重复添加！");
+            }
+        }
+        scores.add(new Score(studentId,courseId,score));
+        System.out.println("学生：" + studentId + " 课程：" + courseId + " 成绩：" + score + " 添加成功！");
+    }
+
+    public void updateScore(String studentId, String courseId, double newScore) throws DataNotFoundError,DataInputError{
+        if(newScore < 0 || newScore > 100){
+            throw new DataInputError("成绩应当在0-100之间！");
+        }
+        for(Score s : scores){
+            if(s.getStudentId().equals(studentId) && s.getCourseId().equals(courseId)){
+                s.setScore(newScore);
+                System.out.println("学生：" + studentId + " 课程：" + courseId + " 成绩：" + newScore + " 修改成功！");
+                return ;
+            }
+        }
+    }
+
+    public double getScore(String studentId, String courseId) throws DataNotFoundError{
+        for(Score s : scores){
+            if(s.getStudentId().equals(studentId) && s.getCourseId().equals(courseId)){
+                return s.getScore();
+            }
+        }
+        throw new DataNotFoundError("没有找到学生 " + studentId + " 课程 " + courseId + " 的成绩！");
+    }
+//    测试用
+//    public Map<String, Student> getStudents() {
+//        return students;
+//    }
+//
+//    public Map<String, Course> getCourses() {
+//        return courses;
+//    }
+//
+//    public List<Score> getScores() {
+//        return scores;
+//    }
 }
 
 
