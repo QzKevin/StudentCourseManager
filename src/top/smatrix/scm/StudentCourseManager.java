@@ -1,5 +1,15 @@
 package top.smatrix.scm;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class StudentCourseManager {
     // 自定义异常处理
     class DataNotFoundError extends Exception{
@@ -37,9 +47,9 @@ public class StudentCourseManager {
     class Course{
         private  final String courseId;
         private String courseName;
-        private int score;
+        private double score;
 
-        public Course(String courseId,String courseName,int score){
+        public Course(String courseId,String courseName,double score){
             this.courseId = courseId;
             this.courseName = courseName;
             this.score = score;
@@ -48,7 +58,7 @@ public class StudentCourseManager {
         public String getCourseId(){return courseId;};
         public String getCourseName(){return courseName;};
         public void setCourseName(String courseName){this.courseName = courseName;};
-        public int getScore(){return score;};
+        public double getScore(){return score;};
         public void setScore(int score){this.score= score;};
     }
 
@@ -65,5 +75,67 @@ public class StudentCourseManager {
 
         public double getScore(){return score;};
         public void setScore(double score) {this.score = score;};
+    }
+
+    // 管理系统核心功能类
+    class Manager{
+        // 创建表
+        private final Map<String,Student> students = new HashMap<>();
+        private final Map<String,Course> courses = new HashMap<>();
+        // 用于存储成绩信息的动态数组
+        private final List<Score> scores = new ArrayList<>();
+        private static final String DATA_FILE = "data.txt";
+
+        // 加载数据
+        public void loadData(){
+            File f = new File(DATA_FILE);
+            if(!f.exists()){
+                System.out.println("未查找到数据！");
+                return ;
+            }
+            try(BufferedReader bf = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))){
+                String line;
+                String stage = null;
+                while ((line = bf.readLine()) != null) {
+                    line.trim();
+                    if(line.isEmpty()){
+                        continue;
+                    }
+                    // 通过识别标识符实现对不同类型数据的读取
+                    if(line.startsWith("[") && line.endsWith("]")){
+                        stage = line;
+                        continue;
+                    }
+                    // 以逗号为标志分割数据
+                    String[] dataParts = line.split(",");
+                    switch (stage){
+                        case "[STUDENT]" ->{
+                            if(dataParts.length == 3){
+                                // String不能强转为int啊
+                                students.put(dataParts[0],new Student(dataParts[0],dataParts[1],Integer.parseInt(dataParts[2])));
+                            }
+                        }
+                        case "[COURSE]" ->{
+                            if(dataParts.length == 3){
+                                courses.put(dataParts[0],new Course(dataParts[0],dataParts[1],Double.parseDouble(dataParts[2])));
+                            }
+                        }
+                        case "[SCORE]" ->{
+                            if(dataParts.length == 3){
+                                scores.add(new Score(dataParts[0],dataParts[1],Double.parseDouble(dataParts[2])));
+                            }
+                        }
+
+                    }
+
+                }
+                System.out.println("数据加载成功！");
+            }catch (Exception e){
+                System.out.println("加载数据失败！" + e.getMessage());
+            }
+        }
+
+
+
     }
 }
