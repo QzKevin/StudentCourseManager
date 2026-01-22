@@ -1,9 +1,6 @@
 package top.smatrix.scm;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,8 +15,8 @@ class DataNotFoundError extends Exception{
     }
 }
 
-class DataInoutError extends  Exception{
-    public DataInoutError (String message){
+class DataInputError extends  Exception{
+    public DataInputError (String message){
         super(message);
     }
 }
@@ -110,7 +107,7 @@ class Manager{
             String line;
             String stage = null;
             while ((line = bf.readLine()) != null) {
-                line.trim();
+                line = line.trim();
                 if(line.isEmpty()){
                     continue;
                 }
@@ -148,13 +145,34 @@ class Manager{
         }
     }
 
+    // 保存数据
+    public void saveData(){
+        try(BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(DATA_FILE),StandardCharsets.UTF_8))){
+            bw.write("[STUDENT]\n");
+            for(Student stu : students.values()){
+                bw.write(stu.getStudentId() + "," + stu.getName() + "," + stu.getAge() + "\n");
+            }
+            bw.write("[COURSE]\n");
+            for(Course c : courses.values()){
+                bw.write(c.getCourseId() + "," + c.getCourseName() + "," + c.getScore() + "\n");
+            }
+            bw.write("[SCORE]\n");
+            for(Score s : scores){
+                bw.write(s.getStudentId() + "," + s.getCourseId() + "," + s.getScore() + "\n");
+            }
+            System.out.println("数据保存成功！");
+        } catch (Exception e) {
+            System.out.println("数据保存失败！" + e.getMessage());
+        }
+    }
+
     // 学生类增删改查
-    public void addStudent(String studentId, String name, int age) throws DataInoutError {
+    public void addStudent(String studentId, String name, int age) throws DataInputError {
         if (students.containsKey(studentId)) {
-            throw new DataInoutError("学生ID " + studentId + " 已存在");
+            throw new DataInputError("学生ID " + studentId + " 已存在");
         }
         if (name == null || name.isEmpty() || age < 0 || age > 100) {
-            throw new DataInoutError("姓名不能为空，年龄需在0-100之间");
+            throw new DataInputError("姓名不能为空，年龄需在0-100之间");
         }
         students.put(studentId, new Student(studentId, name, age));
         System.out.println("学生 " + name + " 添加成功");
@@ -176,7 +194,7 @@ class Manager{
         System.out.println("学生ID " + studentId + " 及关联成绩已删除");
     }
 
-    public void updateStudent(String studentId, String newName, Integer newAge) throws DataNotFoundError, DataInoutError {
+    public void updateStudent(String studentId, String newName, Integer newAge) throws DataNotFoundError, DataInputError {
         Student stu = students.get(studentId);
         if (stu == null) {
             throw new DataNotFoundError("未找到学生ID " + studentId);
@@ -186,7 +204,7 @@ class Manager{
         }
         if (newAge != null) {
             if (newAge < 0 || newAge > 100) {
-                throw new DataInoutError("年龄需在0-100之间");
+                throw new DataInputError("年龄需在0-100之间");
             }
             stu.setAge(newAge);
         }
@@ -201,13 +219,17 @@ class Manager{
         return stu;
     }
 
-//    public Map<String, Student> getStudents() {
-//        return students;
-//    }
-//
-//    public List<Score> getScores() {
-//        return scores;
-//    }
+    public Map<String, Student> getStudents() {
+        return students;
+    }
+
+    public Map<String, Course> getCourses() {
+        return courses;
+    }
+
+    public List<Score> getScores() {
+        return scores;
+    }
 }
 
 
