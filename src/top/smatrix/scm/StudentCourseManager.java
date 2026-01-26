@@ -38,14 +38,14 @@ class Student{
     public void setAge(int age){this.age = age;}
 
 //    重载一下toString方法测试用
-    @Override
-    public String toString() {
-        return "Student{" +
-                "studentId='" + studentId + '\'' +
-                ", name='" + name + '\'' +
-                ", age=" + age +
-                '}';
-    }
+//    @Override
+//    public String toString() {
+//        return "Student{" +
+//                "studentId='" + studentId + '\'' +
+//                ", name='" + name + '\'' +
+//                ", age=" + age +
+//                '}';
+//    }
 }
 
 class Course{
@@ -284,7 +284,7 @@ class Manager{
         System.out.println("学生：" + studentId + " 课程：" + courseId + " 成绩：" + score + " 添加成功！");
     }
 
-    public void updateScore(String studentId, String courseId, double newScore) throws DataNotFoundError,DataInputError{
+    public void updateScore(String studentId, String courseId, double newScore) throws DataInputError{
         if(newScore < 0 || newScore > 100){
             throw new DataInputError("成绩应当在0-100之间！");
         }
@@ -305,6 +305,7 @@ class Manager{
         }
         throw new DataNotFoundError("没有找到学生 " + studentId + " 课程 " + courseId + " 的成绩！");
     }
+
 //    测试用
 //    public Map<String, Student> getStudents() {
 //        return students;
@@ -319,6 +320,60 @@ class Manager{
 //    }
 
     // CSV导出
+    public void exportCsv(String filename) throws DataNotFoundError{
+        // 无学生信息处理
+        if(students.isEmpty()){
+            throw new DataNotFoundError("无学生信息！");
+        }
+
+        // 处理表头
+        String header = "学号,姓名,年龄";
+        Set<String> keySet = courses.keySet();
+        for(String key : keySet){
+            header = header + "," + courses.get(key).getCourseName();
+        }
+
+        // 构建数据
+        List<String> dataString = new ArrayList<>();
+        dataString.add(header);
+        Set<String> studentKeySet = students.keySet();
+        for (String sk : studentKeySet) {
+            Student student = students.get(sk);
+            String row = student.getStudentId() + "," + student.getName() + "," + student.getAge();
+            for (String ck : keySet) {
+                // 标记是否找到匹配的成绩
+                boolean found = false;
+                for (Score s : scores) {
+                    if (s.getStudentId().equals(sk) && s.getCourseId().equals(ck)) {
+                        row += "," + s.getScore();
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    row += ",";
+                }
+            }
+            dataString.add(row);
+        }
+
+        // 创建CSV并写入数据
+        try(BufferedWriter bw = new BufferedWriter(new FileWriter(filename,StandardCharsets.UTF_8))){
+            dataString.forEach(line ->
+            {
+                try {
+                    bw.write(line);
+                    bw.newLine();
+                } catch (Exception e) {
+                    System.out.println("数据写入失败！" + e.getMessage());
+                }
+            }
+            );
+        }catch (Exception e){
+            System.out.println("导出失败！" + e.getMessage());
+        }
+        System.out.println("文件数据导出成功！");
+    }
 }
 
 // 交互页面
@@ -406,6 +461,7 @@ public class StudentCourseManager {
             default -> System.out.println("无效的子功能编号");
         }
     }
+
     // 成绩管理菜单
     public static void ScoreMenu(Scanner sc, Manager manager) throws DataNotFoundError,DataInputError{
         System.out.println("=============成绩管理=============");
@@ -444,6 +500,19 @@ public class StudentCourseManager {
         }
     }
 
+    // 导出CSV功能菜单
+    public static void CsvExportMenu(Scanner sc,Manager manager) throws DataInputError,DataNotFoundError{
+        System.out.println("> 正在导出系统数据 <");
+        System.out.println("请输入CSV文件名（默认students_info.csv）：");
+        String filename = sc.nextLine().trim();
+        if(filename.isEmpty()){
+            filename = "students_info.csv";
+        } else if(!filename.endsWith("csv")){
+            filename = filename + ".csv";
+        }
+        manager.exportCsv(filename);
+    }
+
     // 主程序
     public static void main(String[] args){
         Scanner sc = new Scanner(System.in);
@@ -460,10 +529,14 @@ public class StudentCourseManager {
                     case "1" -> StudentMenu(sc, manager);
                     case "2" -> CourseMenu(sc, manager);
                     case "3" -> ScoreMenu(sc , manager);
-                    case "4" -> System.out.println("还没做！");
+                    case "4" -> CsvExportMenu(sc , manager);
                     case "5" -> manager.saveData();
                     case "6" -> {
                         System.out.println("是否保存数据（Y/N）:");
+                        String result = sc.nextLine().trim();
+                        if(result.equals("Y") || result.equals("y")){
+                            manager.saveData();
+                        }
                         System.out.println("感谢您使用本系统！");
                         sc.close();
                         return;
